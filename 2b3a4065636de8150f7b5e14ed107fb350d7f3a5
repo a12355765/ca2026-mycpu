@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "P76154155",
+ "email": "a12355765@gmail.com",
+ "head": "2b3a4065636de8150f7b5e14ed107fb350d7f3a5",
+ "base": "5f5b274820c0a71eae1b6e737a6064f6e04badc4",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala"
+ ],
+ "change_sha256": "d1d50dc0450eef764d930062569b63bfa3287851735466ecec8a012839d20e2a",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+   "line": 182,
+   "exercise": "2.1",
+   "quote": "      Kind.Ebreak -> alu.copy(ebreak = true)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When decoding an ebreak instruction (0x00100073, Kind.Ebreak), this row produces a ControlRow with ebreak set to true and no rd write, driving d.ebreak high to trigger HaltCause.Ebreak. If this mapping is wrong (such as omitting the flag or setting ecall instead), the core stops with the wrong status or keeps executing, so T2HaltSpec and co-simulation checks fail due to a halt-cause mismatch against the golden model."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 178,
+   "exercise": "2.3",
+   "quote": "        trial_difference := diff",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "In twoCycle mode (66-cycle divider), each iteration takes two cycles to pipeline subtraction and write-back: during !commit_phase, this assignment latches the lower 32 bits of the 33-bit subtraction (diff) into trial_difference, allowing commit_phase to choose between it and shifted(31, 0) via trial_fits when updating remainder. Writing remainder directly instead would corrupt its prior value whenever trial_fits is false and alter shifted before committing, producing wrong quotients and remainders that fail DivSpec."
+  }
+ ],
+ "answered_at": "2026-12-23T03:52:48+0800"
+}
