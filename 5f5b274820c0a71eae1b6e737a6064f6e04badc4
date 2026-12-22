@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "P76154155",
+ "email": "a12355765@gmail.com",
+ "head": "5f5b274820c0a71eae1b6e737a6064f6e04badc4",
+ "base": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "35873b4376124365fefb4697e91abce2ebb8a55d232ab3d43f74d2f46a8618ff",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 151,
+   "exercise": "1.9",
+   "quote": "      HaltCause.Running,",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "For a normal legal instruction such as addi x1, x0, 1, d.legal is true while d.ecall and d.ebreak are false, so none of the three exception cases match and MuxCase falls through to this default branch, setting stage_cause(1) to HaltCause.Running so execution proceeds normally. If this line were changed to another cause like HaltCause.Illegal, every regular instruction would falsely halt the core; tests such as make test, make test-riscv-tests (e.g., rv32ui-p-addi), and make cosim-programs would fail immediately by halting prematurely on the first legal instruction and reporting a halt-cause mismatch against the golden model."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 70,
+   "exercise": "1.5",
+   "quote": "  io.misaligned := false.B",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "For a non-memory instruction such as addi x1, x0, 1, both io.load and io.store are false, so execution bypasses the when(io.load || io.store) block even if the ALU output produces a nonzero offset. This default assignment therefore sets io.misaligned to false.B, indicating no alignment fault. If this line were wrong (for example, changed to true.B), every non-load and non-store instruction would falsely assert io.misaligned and trigger a misaligned fault halt in the CPU. As a result, make test (including MemoryAccess and CPU specs), make test-riscv-tests (such as rv32ui-p-addi), and make cosim-programs would fail immediately by halting prematurely on the first ordinary instruction and reporting a halt-cause mismatch against the golden model."
+  }
+ ],
+ "answered_at": "2026-12-23T01:33:28+0800"
+}
