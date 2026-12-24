@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "P76154155",
+ "email": "a12355765@gmail.com",
+ "head": "622f0ecc7d1a37145432924784795d96041d69f9",
+ "base": "566f15389ae16c31f0983568b04bd09011fc9017",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "30a740f0a706469ca0024e8c850555c7f4b118cd76428ba40470c0c4760432a6",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala",
+   "line": 65,
+   "exercise": "4.1",
+   "quote": "      r.bubble := Stage.flushEvent",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "This line matters when `flush` is `true` (regardless of `enable`, since `flush` takes priority—for example, on a taken branch, jump, or trap). On the next clock edge, it sets `r.bubble` to `Stage.flushEvent` (with `r.valid = false`), tagging the bubble so that when it reaches the MEM/commit stage, the HPM cycle classifier attributes that non-retiring cycle to the flush-bubble event (event 5) rather than keeping a stale value or counting it as \"other\". If this line is wrong, `StageSpec` fails its expectation on `r.bubble` on the cycle after `flush` is asserted because `r.bubble` does not match `Stage.flushEvent`, and HPM counter checks / `perf` misclassify flushed cycles and undercount the flush-bubble event."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 406,
+   "exercise": "4.5",
+   "quote": "  completes := Mux(",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Using `Mux(req_sent, io.dmem.resp.valid, memory.io.done)` handles both non-memory instructions and multi-cycle data-memory accesses properly. If it checked only `io.dmem.resp.valid`, non-memory instructions (such as `addi`) would never send a data-memory request and would deadlock the pipeline forever; conversely, omitting the `req_sent`/`resp.valid` check (e.g., assuming `true.B` or ignoring wait states) would cause loads and stores to commit before the memory responds, reading stale data and releasing MEM prematurely under wait-state memory. Gating with `&& !(mm.sys.wfi && !wake)` is required so `wfi` stalls until a pending enabled interrupt wakes it—without it, `wfi` would retire immediately and violate the WFI specification. Finally, gating with `&& !take_interrupt` ensures an interrupt preempting the MEM instruction never marks it as completed—without it, `completes` would assert on the interrupt cycle and corrupt downstream MEM-completion logic."
+  }
+ ],
+ "answered_at": "2026-12-25T03:20:21+0800"
+}
