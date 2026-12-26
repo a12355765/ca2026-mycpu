@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "P76154155",
+ "email": "a12355765@gmail.com",
+ "head": "86d87c0783c6244282cb0ff14f1e792996f1fec8",
+ "base": "622f0ecc7d1a37145432924784795d96041d69f9",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "b530cc6294a1f195bf6c83c6eef577abb0840f1298487a0ff4d8d9cbffb37d3b",
+ "questions": [
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 40,
+   "exercise": null,
+   "quote": "quiz_fold:                      # a0 = r (0..1024), a1 = neg (0..1)",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "`quiz_fold:` is a function entry-point label rather than an executable machine instruction. Paired with `.globl quiz_fold`, it binds the global symbol `quiz_fold` to the address of the routine's first instruction so callers (such as `main.c`) can jump to it. Because a label emits no machine code, it consumes 0 clock cycles at runtime. Removing it would not make a call cost more or fewer cycles; instead, building would fail at assembly (`.size quiz_fold, .-quiz_fold`) and link time due to an undefined reference to `quiz_fold`, making the routine uncallable."
+  },
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 85,
+   "exercise": null,
+   "quote": "    srai    t0, a1, 31",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This instruction arithmetically shifts the multiplier `a1` (`b`) right by 31 bits to produce a sign mask in `t0` (`0x00000000` if `b >= 0`, `0xFFFFFFFF` if `b < 0`). Together with the following two `xor` and two `sub` instructions, it branchlessly converts `a1` to its non-negative magnitude `|b|` (in `0..4096`, at most two bytes for the subsequent quarter-square byte multiplication) while negating `a0` whenever `b < 0` so the product stays invariant (`(-a) * (-b) = a * b`).\n\nSimply deleting this line without rewriting the routine breaks correctness because `t0` would contain an uninitialized value. However, replacing the 5-instruction `srai`-based branchless sequence (`srai`, 2 `xor`, 2 `sub` = 5 cycles) with an inline branch (`bgez a1, 1f; neg a0, a0; neg a1, a1; 1:`) would actually cost fewer cycles per call: when `b < 0` (not taken), it takes 3 cycles (saving 2 cycles); when `b >= 0` (taken), it takes 1 cycle plus branch flush bubbles (1 cycle on single-cycle T1-T3, 2 on `EarlyBranch`, 3 on `Forward`/`Stall`), still saving 2 to 4 cycles per call despite the 1-2 flush cycles."
+  }
+ ],
+ "answered_at": "2026-12-26T17:46:50+0800"
+}
