@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "P76154155",
+ "email": "a12355765@gmail.com",
+ "head": "de6d316a36a6bad82c162bf925c5d8ac42277e1f",
+ "base": "86d87c0783c6244282cb0ff14f1e792996f1fec8",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "d864f0a96ea9b0ae8d95c72c07f51415216deed3647cede88241f23145e35349",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+   "line": 234,
+   "exercise": "5.2",
+   "quote": "  }.elsewhen(io.slave.b.fire) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Placing `.elsewhen(io.slave.b.fire)` after `when(w_free && aw_valid)` handles back-to-back writes: when the old write finishes (`b.fire`) in the same cycle a new write starts (`w_free && aw_valid`), the new write must immediately take ownership (`w_held := true.B`, `w_owner := w_low`). If `b.fire` were checked first or in a separate `when` afterward, `w_held` would be wrongly cleared to `false.B`, making the arbiter lose track of the new write, switch owners mid-transaction, or misroute the B response (failing `InterconnectSpec`).\n\nUsing `io.slave.b.fire` instead of `io.slave.b.valid` ensures the slave is released only after the master accepts the response (`b.valid && b.ready`). Checking `b.valid` alone would clear `w_held` early when `b.ready` is low, releasing the slave prematurely and cutting off the pending B response."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 121,
+   "exercise": "5.1",
+   "quote": "  when(io.axi.aw.fire) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "Checking `io.axi.aw.fire` before `start_write` handles same-cycle acceptance: if the slave asserts `AWREADY` on the very cycle a write starts (`start_write && io.axi.aw.fire`), the AW handshake is already complete, so `aw_wait` must stay `false.B`. Putting `start_write` first would wrongly set `aw_wait := true.B` and re-assert a duplicate `AWVALID` on the next cycle, violating AXI4-Lite and failing `Axi4LiteMasterSpec`.\n\nUsing `io.axi.aw.fire` instead of `io.axi.aw.valid` ensures `aw_wait` clears only after `AWREADY` is seen; checking `aw.valid` alone would drop `AWVALID` before handshake completion when `AWREADY` is low. Similarly, it cannot check `io.axi.w.fire`, because AW and W handshake independently and W firing first does not mean AW has been accepted."
+  }
+ ],
+ "answered_at": "2026-12-26T18:22:16+0800"
+}
