@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "P76154155",
+ "email": "a12355765@gmail.com",
+ "head": "78b1e9683038d2d2deb8237d608c882468dde812",
+ "base": "de6d316a36a6bad82c162bf925c5d8ac42277e1f",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "bbfad34da4188d6ed9387e66d767340a647c3e742b2fe1258ed5727a4c45a25b",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 207,
+   "exercise": "5.7",
+   "quote": "  val fb_word = fb_y * WordsPerLine.U + (fb_x >> 3)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line computes the 32-bit word index within the active front buffer for the 4x4-scaled framebuffer pixel `(fb_x, fb_y)` at screen position `(h, v)`. Since each 32-bit word packs 8 4-bit palette-indexed pixels (`fb_x >> 3`) and each framebuffer row spans `WordsPerLine` words, `fb_y * WordsPerLine.U + (fb_x >> 3)` selects the exact word containing that pixel.\n\nIts value matters on every clock cycle where `tick` is high—one pixel period (`tick`) before that pixel is driven on `io.video.rgb` alongside the 1-tick-delayed timing signals (`io.video.x`, `y`, `active`, `hsync`, `vsync`). On non-`tick` cycles, `pixel_word` holds its previous value and `fb_word` is unused.\n\n`fb_word` is read by `buffer_addr(front, fb_word)` to form the read address of `framebuffer`, whose output is latched into `pixel_word` on `tick`."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 209,
+   "exercise": "5.7",
+   "quote": "    pixel_word := framebuffer.read(buffer_addr(front, fb_word))",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line reads the 32-bit word (packing eight 4-bit palette indices) at `buffer_addr(front, fb_word)` from the active front buffer of `framebuffer` and latches it into the `pixel_word` register on the clock edge of a `tick` cycle, forming the 1-tick picture pipeline stage.\n\nIts latched value matters starting on the cycle immediately after that `tick` and throughout the entire next pixel period (until the following `tick` overwrites it), where it aligns with the 1-tick-delayed `io.video.{x, y, active, hsync, vsync}` signals to drive `io.video.rgb` for that pixel.\n\n`pixel_index` directly reads `pixel_word` (`(pixel_word >> (pixel_lane ## 0.U(2.W)))(3, 0)`), which then feeds `shown_index`, `palette(shown_index)`, and `io.video.rgb`."
+  }
+ ],
+ "answered_at": "2026-12-26T19:03:39+0800"
+}
