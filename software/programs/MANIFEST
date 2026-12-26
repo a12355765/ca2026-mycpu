@@ -48,3 +48,4 @@ irqdiv privileged T3
 myperf privileged T3
 mulstore user T4
 csrloop privileged T4
+devstore privileged T5

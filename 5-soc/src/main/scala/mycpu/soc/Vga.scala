@@ -204,12 +204,12 @@ class Vga(pixelDiv: Int = 2, pixelShift: Int = 0, mutant: Option[String] = None)
   // the last column included (bootcamp 2.4 for registers with an enable; handout §T5.7).
   val fb_x    = h >> 2
   val fb_y    = v >> 2
-  val fb_word = WordsPerLine.U + (fb_x >> 3)
+  val fb_word = fb_y * WordsPerLine.U + (fb_x >> 3)
   when(tick) {
-    pixel_word := framebuffer.read(buffer_addr(front, fb_y * fb_word))
+    pixel_word := framebuffer.read(buffer_addr(front, fb_word))
     pixel_lane := fb_x(2, 0)
   }
-  pixel_index := (pixel_word >> pixel_lane ## 0.U(2.W))(3, 0)
+  pixel_index := (pixel_word >> (pixel_lane ## 0.U(2.W)))(3, 0)
   val active = h_active && v_active
 
   val hsync_d  = RegEnable(hsync, true.B, tick)
